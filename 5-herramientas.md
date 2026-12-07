@@ -11,13 +11,13 @@ Calificación del 1 al 5, multiplicada por el peso.
 
 | Criterio | Peso | A. Python + Actions | B. Apps Script | C. Power Automate |
 |---|---|---|---|---|
-| Cumple la restricción del caso (rangos color/B/N con precios distintos) | 3 | 5 → 15 | 4 → 12 | 3 → 9 |
-| Corre en la nube, sin mi computadora encendida | 3 | 4 → 12 | 5 → 15 | 5 → 15 |
-| Tiene el disparador que necesito (correo con PDF) | 3 | 3 → 9 | 4 → 12 | 5 → 15 |
-| La sabemos usar o aprender en el tiempo del proyecto | 2 | 5 → 10 | 3 → 6 | 3 → 6 |
-| Es gratis o su versión de prueba alcanza | 1 | 4 → 4 | 5 → 5 | 2 → 2 |
-| Se puede exportar y guardar en el repositorio | 1 | 5 → 5 | 4 → 4 | 3 → 3 |
-| **Propio del caso:** cuenta bien las páginas de cualquier PDF y no lleva HTML ni interfaz | 3 | 5 → 15 | 3 → 9 | 1 → 3 |
+| Cumple la restricción del caso (rangos color/B/N con precios distintos) | 3 | 5 -> 15 | 4 -> 12 | 3 -> 9 |
+| Corre en la nube, sin mi computadora encendida | 3 | 4 -> 12 | 5 -> 15 | 5 -> 15 |
+| Tiene el disparador que necesito (correo con PDF) | 3 | 3 -> 9 | 4 -> 12 | 5 -> 15 |
+| La sabemos usar o aprender en el tiempo del proyecto | 2 | 5 -> 10 | 3 -> 6 | 3 -> 6 |
+| Es gratis o su versión de prueba alcanza | 1 | 4 -> 4 | 5 -> 5 | 2 -> 2 |
+| Se puede exportar y guardar en el repositorio | 1 | 5 -> 5 | 4 -> 4 | 3 -> 3 |
+| **Propio del caso:** cuenta bien las páginas de cualquier PDF y no lleva HTML ni interfaz | 3 | 5 -> 15 | 3 -> 9 | 1 -> 3 |
 | **Total ponderado** | | **70** | **63** | **53** |
 
 Por qué cada calificación baja:
@@ -40,4 +40,5 @@ Por qué cada calificación baja:
 | Gmail por IMAP y SMTP | Servicio o API | IMAP4 sobre SSL (puerto 993) y SMTP sobre SSL (puerto 465) | Lee la bandeja de entrada y envía cotizaciones, errores y avisos | API de Gmail con OAuth: más pasos de configuración para el mismo resultado |
 | imaplib, smtplib, email, csv, zoneinfo | Librería | Biblioteca estándar de Python (3.12 en Actions / 3.15.2 en local) | Conectarse al correo, leer adjuntos, guardar CSV y usar la hora de Ciudad de México | Paquetes externos: no hacen falta |
 | unittest | Framework | Biblioteca estándar de Python | 30 pruebas automáticas en `/pruebas` | pytest: sería otra dependencia más |
-| GitHub Secrets | Servicio o API | — | Guarda `GMAIL_USUARIO`, `GMAIL_CONTRASENA_APP` y `CORRE
+| GitHub Secrets | Servicio o API | — | Guarda `GMAIL_USUARIO`, `GMAIL_CONTRASENA_APP` y `CORREO_OPERADOR` | Credenciales en texto plano: inseguro en el repositorio |
+```[cite: 18]

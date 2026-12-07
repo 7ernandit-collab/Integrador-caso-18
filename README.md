@@ -9,7 +9,7 @@
 | Fernanda | Negocio y planos · leer y cotizar (`rangos.py`, `cotizacion.py`, `pdf_utils.py`) |
 | Yahir | Requisitos, herramientas y calidad · correo, cola y reporte (`main.py`, `correo.py`, `datos.py`, `textos.py`, workflows) |
 
-**Video (2 min):** _pegar aquí la liga_
+**Enlace de entrega:** https://github.com/7ernandit-collab/Integrador-caso-18
 
 | Misión | Archivo |
 |---|---|
@@ -19,3 +19,4 @@
 | 5. Herramientas | [5-herramientas.md](5-herramientas.md) |
 | 6. Flujo | [6-flujo.md](6-flujo.md) |
 | 7. Calidad | [7-calidad.md](7-calidad.md) |
+```[cite: 19]
