@@ -32,26 +32,12 @@ Por qué cada calificación baja:
 
 | Pieza | Tipo | Versión exacta | Qué hace en mi proyecto | Qué otra opción descarté y por qué |
 |---|---|---|---|---|
-| Python | Lenguaje de programación | 3.12 (fijada en `.github/workflows/flujo.yml`; en el log de Actions aparece la versión completa, p. ej. 3.12.x) | Todo el código de `/flujo` y `/pruebas` | JavaScript con Apps Script: el equipo no lo domina |
+| Python | Lenguaje de programación | 3.12 (fijada en `.github/workflows/flujo.yml` para el runner en la nube; en pruebas locales en Windows se verificó con Python 3.15.2) | Todo el código de `/flujo` y `/pruebas` | JavaScript con Apps Script: el equipo no lo domina |
 | GitHub Actions | Servicio o API | Runner `ubuntu-24.04` | Ejecuta el flujo cada 5 minutos, el reporte a las 8:00 y las pruebas con cada push | Apps Script: ver la matriz |
-| pypdf | Librería | 7.1.1 (`requirements.txt`) | Cuenta las páginas del PDF del cliente y detecta PDF dañados | Contar `/Type /Page` a mano: falla con PDF comprimidos |
-| fpdf2 | Librería | 2.9.0 (`requirements.txt`) | Genera la cotización en PDF sin usar HTML | ReportLab: más grande y más difícil para una tabla sencilla |
+| pypdf | Librería | 7.1.1 (`requirements.txt`, verificada con `pip show`) | Cuenta las páginas del PDF del cliente y detecta PDF dañados | Contar `/Type /Page` a mano: falla con PDF comprimidos |
+| fpdf2 | Librería | 2.9.0 (`requirements.txt`, verificada con `pip show`) | Genera la cotización en PDF sin usar HTML | ReportLab: más grande y más difícil para una tabla sencilla |
+| tzdata | Librería | 2026.6 (requerida en Windows para `zoneinfo`; en Linux viene integrada en el sistema) | Provee la base de datos de zonas horarias para `ZoneInfo("America/Mexico_City")` en Windows | Hardcodear desplazamiento UTC-6: no maneja cambios horarios ni estándar IANA |
 | Gmail por IMAP y SMTP | Servicio o API | IMAP4 sobre SSL (puerto 993) y SMTP sobre SSL (puerto 465) | Lee la bandeja de entrada y envía cotizaciones, errores y avisos | API de Gmail con OAuth: más pasos de configuración para el mismo resultado |
-| imaplib, smtplib, email, csv, zoneinfo | Librería | Las de la biblioteca estándar de Python 3.12 | Conectarse al correo, leer adjuntos, guardar CSV y usar la hora de Ciudad de México | Paquetes externos: no hacen falta |
-| unittest | Framework | El de Python 3.12 | 30 pruebas automáticas en `/pruebas` | pytest: sería otra dependencia más |
-| GitHub Secrets | Servicio o API | — | Guarda `GMAIL_USUARIO`, `GMAIL_CONTRASENA_APP` y `CORREO_OPERADOR` | Escribirlos en el código: prohibido y peligroso |
-| CSV | Formato de datos | — | `datos/`: precios, configuración, pedidos, cola y bitácora | Google Sheets: necesitaría otra API y otra credencial |
-| YAML | Formato de datos | — | Los workflows de `.github/workflows` | — |
-| PDF | Formato de datos | El que mande el cliente | Entrada del pedido y salida de la cotización | — |
-| Markdown + Mermaid | Formato de datos | Los que muestra GitHub | Documentación y diagramas del repositorio | Imágenes: no se ven los cambios en el historial |
-
-> Antes de la revisión, cada quien corre `python --version` y `pip show pypdf fpdf2` en su computadora, y revisa el log de una ejecución en la pestaña *Actions*. Si algo no coincide con la tabla, se corrige la tabla y `requirements.txt`.
-
-## 3. Decisiones de diseño
-
-| Decisión | Opciones | Elegimos | Consecuencia |
-|---|---|---|---|
-| Dónde guardar pedidos, cola y precios | Google Sheets · SQLite · CSV en el repositorio | CSV en `datos/`, que el workflow guarda con un commit al final de cada ejecución | No hace falta otra cuenta ni credencial y cada cambio queda en el historial; el encargado cambia precios editando `datos/precios.csv` en GitHub. No sirve si llegan miles de pedidos al día |
-| Cómo se lee y se manda el correo | API de Gmail con OAuth · IMAP/SMTP con contraseña de aplicación | IMAP/SMTP con contraseña de aplicación guardada en GitHub Secrets | Pocas líneas y sin librerías extra; la cuenta de Gmail necesita verificación en dos pasos para crear la contraseña de aplicación |
-| Cómo confirma el cliente | Responder «CONFIRMO» al correo · Google Forms · liga a una página web | Responder al correo de la cotización, que lleva el folio en el asunto | No hay páginas web ni HTML (lo pide el proyecto) y el cliente no sale de su correo; hay que quitar el texto citado para no leer la cotización como respuesta |
-| Cómo evitar procesar un correo dos veces | Marcar como leído · etiquetas de Gmail · guardar el Message-ID | Guardar el Message-ID en `datos/bitacora.csv` | Si alguien abre el correo en Gmail no se rompe nada, y la bitácora sirve para el reporte diario y para medir errores |
+| imaplib, smtplib, email, csv, zoneinfo | Librería | Biblioteca estándar de Python (3.12 en Actions / 3.15.2 en local) | Conectarse al correo, leer adjuntos, guardar CSV y usar la hora de Ciudad de México | Paquetes externos: no hacen falta |
+| unittest | Framework | Biblioteca estándar de Python | 30 pruebas automáticas en `/pruebas` | pytest: sería otra dependencia más |
+| GitHub Secrets | Servicio o API | — | Guarda `GMAIL_USUARIO`, `GMAIL_CONTRASENA_APP` y `CORRE
