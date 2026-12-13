@@ -1,3 +1,18 @@
 fecha,id_mensaje,de,tipo,resultado
 2026-12-12T10:00-06:00,<sim-001@prueba.local>,Cliente Prueba <cliente.prueba@ejemplo.com>,COTIZADO,Cotizacion-C18-0001.pdf ($108)
 2026-12-12T10:05-06:00,<sim-002@prueba.local>,Cliente Prueba <cliente.prueba@ejemplo.com>,CONFIRMADO,Turno #1 agregado a cola
+2026-12-13T01:44-06:00,<u6GZSaRFRDWf5AjTRKC6GA@geopod-ismtpd-134>,ChatGPT <noreply@email.openai.com>,IGNORADO,Correo automático
+2026-12-13T01:44-06:00,<4Vs30JdI-dF-HJ88y0xA-A@notifications.google.com>,Google <no-reply@accounts.google.com>,IGNORADO,Correo automático
+2026-12-13T01:44-06:00,<fad9624f3e6d5d355bb547e9e5f89a0d883bb14d-20079005-111501470@google.com>,Google <no-reply@google.com>,IGNORADO,Correo automático
+2026-12-13T01:44-06:00,<6b16a30854ad2_286c12686749e@accountsecurityworker-dcf87d747-nsd7r.mail>,GitHub <noreply@github.com>,IGNORADO,Correo automático
+2026-12-13T01:44-06:00,<CAP4wQnFvf+9vPA8H5cWiA82xFy51hR=w_+G=QgYbiZA+y3DJqg@mail.gmail.com>,Imprenta y Papelería Caso 18 <printnery18@gmail.com>,ERROR,No indicaste qué páginas van a color y cuáles en blanco y negro.
+2026-12-13T01:44-06:00,<CAP4wQnF15D7TzXO9ijDgpNf4A03e-xq-qX_ZYJ+HS6dSSdfJzA@mail.gmail.com>,Imprenta y Papelería Caso 18 <printnery18@gmail.com>,ERROR,No indicaste qué páginas van a color y cuáles en blanco y negro.
+2026-12-13T01:44-06:00,<CAJJnv-eRYAvWNkaOeqnU8L8AAyVnrfq1GJ0GW2pe4VYx3-KdQQ@mail.gmail.com>,Yahir Obed Escuela <yahirobedescuela@gmail.com>,IGNORADO,Anterior a procesar_desde o enviado por la imprenta
+2026-12-13T01:44-06:00,<179669965661.2209.6826344396378276553@imprenta.local>,yahirobedescuela@gmail.com,IGNORADO,Anterior a procesar_desde o enviado por la imprenta
+2026-12-13T01:44-06:00,<179677581640.2168.1998620540772802223@imprenta.local>,yahirobedescuela@gmail.com,IGNORADO,Anterior a procesar_desde o enviado por la imprenta
+2026-12-13T01:44-06:00,<179687788049.2163.3982419076278339152@imprenta.local>,yahirobedescuela@gmail.com,IGNORADO,Anterior a procesar_desde o enviado por la imprenta
+2026-12-13T01:44-06:00,<1528c1a31d886eb527869bf95d28fe11bf634b98-20421356-111932044@google.com>,Google Play <googleplay-noreply@google.com>,IGNORADO,Correo automático
+2026-12-13T01:44-06:00,<179697192081.2200.11937571735843822192@imprenta.local>,yahirobedescuela@gmail.com,IGNORADO,Anterior a procesar_desde o enviado por la imprenta
+2026-12-13T01:44-06:00,<179705818870.2178.18313794432446279587@imprenta.local>,yahirobedescuela@gmail.com,IGNORADO,Anterior a procesar_desde o enviado por la imprenta
+2026-12-13T01:44-06:00,<6b1e1c822955e_1321248163f@sharedworker-7564cbb54f-v74qt.mail>,7ernandit-collab <noreply@github.com>,IGNORADO,Correo automático
+2026-12-13T01:44-06:00,<179713952823.2414.9095117702619853005@imprenta.local>,yahirobedescuela@gmail.com,IGNORADO,Anterior a procesar_desde o enviado por la imprenta
