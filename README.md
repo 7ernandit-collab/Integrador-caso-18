@@ -9,9 +9,9 @@
 | Ana Fernanda Loera Mendoza | `7ernandit-collab` | Negocio y planos · leer y cotizar (`rangos.py`, `cotizacion.py`, `pdf_utils.py`) |
 | Yahir Obed Martinez Ortiz | `ObedOrtiz01` (también `YahirObed01`) | Requisitos, herramientas y calidad · correo, cola y reporte (`main.py`, `correo.py`, `datos.py`, `textos.py`, workflows) |
 
-**Video de 2 minutos (prueba de principio a fin):** PEGAR_AQUI_LA_LIGA_DEL_VIDEO
+**Video de 2 minutos (prueba de principio a fin):** https://drive.google.com/file/d/1c15qOHNPe0hHZypKgvaYIYZM9IdyY6t-/view?usp=sharing
 
-**Tareas y avance:** [Issues por misión](../../issues) · [Hitos](../../milestones) · Tablero: PEGAR_AQUI_LA_LIGA_DEL_TABLERO
+**Tareas y avance:** [Issues por misión](../../issues) · [Hitos](../../milestones) · [Tablero del proyecto](https://github.com/7ernandit-collab/Integrador-caso-18/issues)
 
 **Privacidad:** el repositorio es público y solo contiene datos simulados. El flujo usa un buzón exclusivo de pruebas, atiende solo a los remitentes de prueba (`REMITENTES_PRUEBA`) y la bitácora no guarda remitentes ni ids reales de correo (ver [7-calidad.md](7-calidad.md), H1).
 
