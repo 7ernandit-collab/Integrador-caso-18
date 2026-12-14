@@ -6,13 +6,23 @@ entorno, que GitHub Actions toma de los Secrets del repositorio.
 import email
 import email.header
 import email.policy
+import hashlib
 import imaplib
 import re
 import smtplib
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from email.utils import parsedate_to_datetime, make_msgid
+
+
+def huella(id_mensaje):
+    """Huella irreversible (SHA-256, 16 caracteres) de un Message-ID.
+
+    En datos/ se guarda la huella y nunca el identificador real del correo,
+    así el repositorio público no expone ids de mensajes (corrección de privacidad).
+    """
+    return hashlib.sha256(str(id_mensaje or "").strip().encode("utf-8")).hexdigest()[:16]
 
 
 @dataclass
@@ -46,6 +56,10 @@ def convertir(crudo):
         fecha = parsedate_to_datetime(msg["Date"])
     except (TypeError, ValueError):
         fecha = datetime.now().astimezone()
+    if fecha.tzinfo is None:
+        # «Date: ... -0000» da una fecha sin zona; compararla con procesar_desde (con zona)
+        # lanzaba TypeError y detenía toda la vuelta (H12). Se toma como UTC.
+        fecha = fecha.replace(tzinfo=timezone.utc)
     return Mensaje(id=(msg.get("Message-ID") or make_msgid()).strip(), de=_decodificar(msg["From"]),
                    asunto=_decodificar(msg["Subject"]), fecha=fecha, texto=_texto_plano(msg),
                    adjuntos=adjuntos, relacionados=relacionados)
@@ -57,7 +71,10 @@ class Gmail:
         self.contrasena = contrasena
 
     def mensajes_recientes(self, dias, excluir_ids, maximo):
-        """Correos de la bandeja de entrada de los últimos `dias`, sin los ya procesados."""
+        """Correos de la bandeja de entrada de los últimos `dias`, sin los ya procesados.
+
+        `excluir_ids` son huellas (ver `huella`), no los Message-ID reales.
+        """
         imap = imaplib.IMAP4_SSL("imap.gmail.com")
         try:
             imap.login(self.usuario, self.contrasena)
@@ -68,7 +85,7 @@ class Gmail:
             for num in datos[0].split():
                 _, cab = imap.fetch(num, "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
                 id_msg = email.message_from_bytes(cab[0][1]).get("Message-ID", "").strip()
-                if id_msg in excluir_ids:
+                if huella(id_msg) in excluir_ids:
                     continue
                 _, completo = imap.fetch(num, "(BODY.PEEK[])")
                 mensajes.append(convertir(completo[0][1]))

@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12.16"   # versión exacta (ver 5-herramientas.md)
           cache: pip
 
       - run: pip install -r requirements.txt
@@ -31,6 +31,7 @@ jobs:
           GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
           GMAIL_CONTRASENA_APP: ${{ secrets.GMAIL_CONTRASENA_APP }}
           CORREO_OPERADOR: ${{ secrets.CORREO_OPERADOR }}
+          REMITENTES_PRUEBA: ${{ secrets.REMITENTES_PRUEBA }}   # solo se atienden estos correos de prueba
         run: |
           if [ "${{ github.event.schedule }}" = "0 14 * * *" ]; then
             python flujo/main.py reporte

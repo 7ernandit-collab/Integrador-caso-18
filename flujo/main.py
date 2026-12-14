@@ -2,6 +2,9 @@
 
     python flujo/main.py revisar   cada 5 minutos: cotiza pedidos nuevos y atiende confirmaciones
     python flujo/main.py reporte   cada día a las 8:00: resumen para el responsable
+
+Variables de entorno (GitHub Secrets): GMAIL_USUARIO, GMAIL_CONTRASENA_APP, CORREO_OPERADOR
+y REMITENTES_PRUEBA (correos del conjunto de pruebas; si está vacía se atiende a todos).
 """
 import os
 import re
@@ -10,7 +13,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import datos
-from correo import Gmail
+from correo import Gmail, huella
 from cotizacion import buscar_acabado, calcular_cotizacion, formato_moneda, leer_copias
 from pdf_utils import contar_paginas, generar_pdf_cotizacion
 from rangos import asignar_paginas, compactar_rangos, leer_instrucciones
@@ -29,19 +32,30 @@ def ahora():
 def revisar_correo(gmail, operador):
     config = datos.leer_config()
     desde = datetime.fromisoformat(config["procesar_desde"])
+    reintentar_avisos(gmail, operador)  # avisos al operador que fallaron en una vuelta anterior
     mensajes = gmail.mensajes_recientes(dias=7, excluir_ids=datos.ids_procesados(),
                                         maximo=MAX_MENSAJES_POR_VUELTA)
     for mensaje in sorted(mensajes, key=lambda m: m.fecha):
-        if mensaje.fecha < desde or separar_remitente(mensaje.de)[1] == gmail.usuario.lower():
-            datos.registrar_bitacora(ahora().isoformat(timespec="minutes"), mensaje, "IGNORADO",
+        momento = ahora().isoformat(timespec="minutes")
+        remitente = separar_remitente(mensaje.de)[1]
+        if mensaje.fecha < desde or remitente == gmail.usuario.lower():
+            datos.registrar_bitacora(momento, mensaje, "IGNORADO",
                                      "Anterior a procesar_desde o enviado por la imprenta")
+            continue
+        if not datos.remitente_permitido(remitente):
+            # Privacidad: correo ajeno al conjunto de pruebas. Solo se guarda la huella del id
+            # para no volver a leerlo; no se guarda ni se reenvía nada más.
+            datos.registrar_bitacora(momento, mensaje, "IGNORADO", "Remitente fuera del conjunto de pruebas")
             continue
         try:
             atender_mensaje(gmail, mensaje, config, operador)
         except Exception as e:  # un correo que falla no detiene a los demás (RNF2)
-            datos.registrar_bitacora(ahora().isoformat(timespec="minutes"), mensaje, "FALLA", repr(e))
-            gmail.enviar(operador, "Imprenta: falla al procesar un correo",
-                         f"De: {mensaje.de}\nAsunto: {mensaje.asunto}\nError: {e!r}\n\nRevisa ese correo a mano.")
+            datos.registrar_bitacora(momento, mensaje, "FALLA", type(e).__name__)
+            try:  # si el aviso también falla (p. ej. SMTP caído), seguimos con el siguiente correo
+                gmail.enviar(operador, "Imprenta: falla al procesar un correo",
+                             f"De: {mensaje.de}\nAsunto: {mensaje.asunto}\nError: {e!r}\n\nRevisa ese correo a mano.")
+            except Exception:
+                pass
 
 
 def atender_mensaje(gmail, mensaje, config, operador):
@@ -117,15 +131,15 @@ def atender_pedido_nuevo(gmail, mensaje, texto, pdfs, config):
         "copias": copias,
         "total": cotizacion["total"],
         "estado": datos.COTIZADO,
-        "id_mensaje": mensaje.id,
+        "id_mensaje": huella(mensaje.id),
         "notas": (f"No indicaste las páginas {compactar_rangos(sin_indicar)}; se cotizaron en blanco y negro."
                   if sin_indicar else ""),
     }
     pdf = generar_pdf_cotizacion(pedido, cotizacion, config["nombre_negocio"])
-    pedido["id_cotizacion"] = responder(
+    pedido["id_cotizacion"] = huella(responder(
         gmail, mensaje, cuerpo_cotizacion(pedido, cotizacion, config["nombre_negocio"]),
         asunto=f"Cotización {folio} - {mensaje.asunto}",
-        adjuntos=[(f"Cotizacion-{folio}.pdf", pdf, "application/pdf")])
+        adjuntos=[(f"Cotizacion-{folio}.pdf", pdf, "application/pdf")]))
     datos.agregar("pedidos", pedido)
     datos.registrar_bitacora(pedido["fecha"], mensaje, "COTIZADO", f"{folio} {formato_moneda(cotizacion['total'])}")
 
@@ -139,6 +153,12 @@ def atender_respuesta(gmail, mensaje, texto, pedido, config, operador):
 
     def contestar(cuerpo):
         responder(gmail, mensaje, cuerpo + firma)
+
+    # Autorización: solo el correo que pidió la cotización puede confirmarla o cancelarla.
+    if separar_remitente(mensaje.de)[1] != pedido["correo"].strip().lower():
+        datos.registrar_bitacora(momento, mensaje, "RECHAZADO",
+                                 f"{folio}: el remitente no es el cliente del pedido")
+        return
 
     if intencion == "OTRO":
         datos.registrar_bitacora(momento, mensaje, "RESPUESTA", f"{folio}: sin confirmar ni cancelar")
@@ -167,15 +187,37 @@ def atender_respuesta(gmail, mensaje, texto, pedido, config, operador):
                   "mandamos una cotización con precios actuales.")
         return
 
-    # Confirmado: pasa a la cola de impresión (RF7).
+    # Confirmado: pasa a la cola de impresión (RF7). Primero se guarda el estado y la cola
+    # (aviso PENDIENTE); si el aviso al operador falla, queda REINTENTAR y se manda en la
+    # siguiente vuelta (reintentar_avisos), así nunca se pierde un trabajo confirmado.
     datos.cambiar_estado(folio, datos.CONFIRMADO)
     turno = datos.agregar_a_cola(pedido, momento)
-    pdf_cliente = (datos.ARCHIVOS / f"{folio}.pdf").read_bytes()
-    gmail.enviar(operador, f"Cola de impresión: turno {turno} ({folio})", aviso_operador(pedido, turno),
-                 [(f"Turno-{turno:03d}_{folio}_{pedido['archivo']}", pdf_cliente, "application/pdf")])
+    enviado = avisar_operador(gmail, operador, pedido, turno)
     contestar(f"¡Listo! Tu pedido {folio} pasó a la cola de impresión con el turno {turno}. "
               f"Total a pagar: {formato_moneda(float(pedido['total']))}.")
-    datos.registrar_bitacora(momento, mensaje, "CONFIRMADO", f"{folio} turno {turno}")
+    datos.registrar_bitacora(momento, mensaje, "CONFIRMADO",
+                             f"{folio} turno {turno}" + ("" if enviado else " (aviso al operador por reintentar)"))
+
+
+def avisar_operador(gmail, operador, pedido, turno):
+    """Manda al operador el aviso con el PDF del cliente y lo anota en la cola. True si salió."""
+    folio = pedido["folio"]
+    try:
+        pdf_cliente = (datos.ARCHIVOS / f"{folio}.pdf").read_bytes()
+        gmail.enviar(operador, f"Cola de impresión: turno {turno} ({folio})", aviso_operador(pedido, turno),
+                     [(f"Turno-{int(turno):03d}_{folio}_{pedido['archivo']}", pdf_cliente, "application/pdf")])
+    except Exception:
+        datos.marcar_aviso(turno, "REINTENTAR")
+        return False
+    datos.marcar_aviso(turno, "ENVIADO")
+    return True
+
+
+def reintentar_avisos(gmail, operador):
+    for fila in datos.avisos_pendientes():
+        pedido = datos.buscar_pedido(fila["folio"])
+        if pedido:
+            avisar_operador(gmail, operador, pedido, int(fila["turno"]))
 
 
 def reporte_diario(gmail, operador):
@@ -194,6 +236,7 @@ def reporte_diario(gmail, operador):
         f"Fallas que hay que revisar a mano: {contar('FALLA')}",
         "",
         f"Cola de impresión pendiente: {len(cola)} trabajos",
+        f"Avisos al operador por reintentar: {len(datos.avisos_pendientes())}",
     ] + [f"  Turno {f['turno']} | {f['folio']} | {f['cliente']} | color {f['rangos_color']} | "
          f"B/N {f['rangos_bn']} | {f['acabado']} | {f['copias']} copias" for f in cola]
     gmail.enviar(operador, "Imprenta: reporte diario", "\n".join(lineas))

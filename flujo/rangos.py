@@ -1,7 +1,7 @@
 """Lee las indicaciones del cliente y reparte las páginas entre color y B/N.
 
 Es la RESTRICCIÓN del caso 18 (RF3) y parte de la validación (RF4).
-No usa correo ni archivos: se prueba con texto suelto (pruebas/test_rangos.py).
+No usa correo ni archivos: se prueba con texto suelto (pruebas/test_logica.py).
 """
 import re
 import unicodedata

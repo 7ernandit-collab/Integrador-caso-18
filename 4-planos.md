@@ -7,9 +7,9 @@ Actores: **Cliente** (manda el pedido y confirma), **Operador de impresión** (r
 ```mermaid
 flowchart LR
     Cliente((Cliente))
-    Operador((Operador de<br/>impresión))
+    Operador((Operador de impresión))
     Encargado((Encargado))
-    Reloj((Reloj<br/>disparador))
+    Reloj((Reloj disparador))
     Gmail[[Gmail]]
 
     subgraph Sistema["Sistema de cotización automática"]
@@ -122,14 +122,18 @@ classDiagram
     class ColaImpresion {
         +int turno
         +String estado
+        +String aviso
         +agregar(pedido) int
+        +marcarAviso(turno, estado)
+        +avisosPendientes() ColaImpresion[]
     }
     class Bitacora {
-        +String idMensaje
+        +String huellaId
         +String tipo
         +String resultado
         +registrar(mensaje, tipo, resultado)
         +idsProcesados() Set
+        +remitentePermitido(correo) bool
     }
     class ReporteDiario {
         +Date desde
@@ -154,7 +158,7 @@ classDiagram
 
 ## Tabla de trazabilidad
 
-Ningún requisito sin caso de uso y ninguna clase sin requisito. Los pasos son los del diagrama de [6-flujo.md](6-flujo.md).
+Ningún requisito sin caso de uso y ninguna clase sin requisito (RNF1 es transversal: ver la nota debajo de la tabla). Los pasos son los del diagrama de [6-flujo.md](6-flujo.md).
 
 | Requisito | Caso de uso | Clase | Paso del flujo | Dónde en el código |
 |---|---|---|---|---|
@@ -164,8 +168,11 @@ Ningún requisito sin caso de uso y ninguna clase sin requisito. Los pasos son l
 | RF4 | CU4 Validar pedido y avisar errores | AsignacionPaginas, Acabado | 7. ¿Hay errores? → responder error | `main.py` → `atender_pedido_nuevo` · `textos.py` → `cuerpo_error` |
 | RF5 | CU5 Calcular cotización | Cotizacion, LineaCotizacion, ListaPrecios, Acabado | 8. Calcular total | `cotizacion.py` → `calcular_cotizacion`, `buscar_acabado`, `leer_copias` |
 | RF6 | CU6 Enviar cotización | Cotizacion, Pedido | 9. Generar PDF · 10. Guardar pedido · 11. Responder al cliente | `pdf_utils.py` → `generar_pdf_cotizacion` · `correo.py` → `Gmail.enviar` · `datos.py` → `agregar` |
-| RF7 | CU7 Confirmar o cancelar · CU8 Pasar a la cola | Pedido, ColaImpresion | 12. ¿Responde a una cotización? · 13. Confirmar · 14. Cola y aviso al operador | `main.py` → `atender_respuesta` · `datos.py` → `agregar_a_cola` · `textos.py` → `interpretar_respuesta` |
+| RF7 | CU7 Confirmar o cancelar · CU8 Pasar a la cola | Pedido, ColaImpresion | 12. ¿Responde a una cotización? · 12b. ¿Es el mismo cliente? · 13. Confirmar · 14. Cola · 15. Aviso al operador (con reintento) | `main.py` → `atender_respuesta`, `avisar_operador`, `reintentar_avisos` · `datos.py` → `agregar_a_cola`, `marcar_aviso` · `textos.py` → `interpretar_respuesta` |
 | RF8 | CU9 Enviar reporte diario | ReporteDiario, Bitacora, ColaImpresion | Disparador 8:00 → reporte | `main.py` → `reporte_diario` |
-| RNF1 | CU1, CU9 (disparados por el Reloj) | — | 1. Disparadores en la nube | `.github/workflows/flujo.yml` (`schedule`) |
+| RNF1 | CU1, CU9 (disparados por el Reloj) | — *(transversal, ver nota)* | 1. Disparadores en la nube | `.github/workflows/flujo.yml` (`schedule`, `concurrency`) |
 | RNF2 | CU4 | Bitacora | Cada correo se atiende por separado (try/except) | `main.py` → `revisar_correo` |
-| RNF3 | CU10 Actualizar precios y acabados | ListaPrecios, Acabado | 8. Precios leídos de `datos/precios.csv` | `datos.py` → `leer_precios`, `leer_config` |
+| RNF3 | CU10 Actualizar precios y acabados | ListaPrecios, Acabado | 8. Precios leídos de `datos/precios.csv` · credenciales leídas de Secrets en cada ejecución | `datos.py` → `leer_precios`, `leer_config` · Secrets `GMAIL_USUARIO`, `GMAIL_CONTRASENA_APP`, `CORREO_OPERADOR` → `env:` de `.github/workflows/flujo.yml` → `os.environ` en `main.py` (`__main__`) → `correo.py` `Gmail(usuario, contrasena)` |
+| RNF4 | CU1 Recibir pedido por correo | Bitacora | 2b. ¿Remitente del conjunto de pruebas? · registro con huella | `main.py` → `revisar_correo` · `datos.py` → `remitente_permitido`, `registrar_bitacora` · `correo.py` → `huella` · Secret `REMITENTES_PRUEBA` |
+
+**Nota sobre RNF1 (transversal).** La disponibilidad no es una responsabilidad de una clase del análisis: la da la infraestructura (GitHub Actions ejecuta el flujo en sus servidores con `schedule`), no un objeto del dominio. Por eso RNF1 no tiene clase propia y se traza al workflow y al actor *Reloj*. Igual pasa con la parte de credenciales de RNF3: los Secrets no son una clase, se inyectan como variables de entorno.
