@@ -27,3 +27,5 @@ fecha,id_mensaje,tipo,resultado
 2026-12-15T13:55-06:00,460bbcb61e4c0d04,IGNORADO,Remitente fuera del conjunto de pruebas
 2026-12-15T13:55-06:00,9c6501c5126a83bf,ERROR,No pudimos abrir «danado.pdf»: parece dañado o no es un PDF.
 2026-12-15T13:57-06:00,d05b38850c9de0a8,ERROR,No encontramos un archivo PDF adjunto.
+2026-12-15T14:21-06:00,05ea75543e736b89,ERROR,No indicaste qué páginas van a color y cuáles en blanco y negro.
+2026-12-15T14:21-06:00,25d464d93f047367,ERROR,No indicaste qué páginas van a color y cuáles en blanco y negro.
