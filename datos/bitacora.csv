@@ -26,3 +26,4 @@ fecha,id_mensaje,tipo,resultado
 2026-12-15T09:21-06:00,51464f356cbda031,CONFIRMADO,C18-0002 turno 2
 2026-12-15T13:55-06:00,460bbcb61e4c0d04,IGNORADO,Remitente fuera del conjunto de pruebas
 2026-12-15T13:55-06:00,9c6501c5126a83bf,ERROR,No pudimos abrir «danado.pdf»: parece dañado o no es un PDF.
+2026-12-15T13:57-06:00,d05b38850c9de0a8,ERROR,No encontramos un archivo PDF adjunto.
